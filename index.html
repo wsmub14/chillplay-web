@@ -223,6 +223,77 @@
             line-height: 1.35;
             color: #cbd5e1;
         }
+
+        .school-controls {
+            margin-top: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .school-search {
+            width: 100%;
+            padding: 0.42rem 0.6rem;
+            border-radius: 0.45rem;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(15, 23, 42, 0.85);
+            color: #f8fafc;
+            font-size: 0.75rem;
+        }
+
+        .school-search::placeholder {
+            color: #94a3b8;
+        }
+
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.3rem;
+        }
+
+        .filter-pill {
+            background: rgba(15, 23, 42, 0.7);
+            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 9999px;
+            padding: 0.22rem 0.55rem;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .filter-pill.active {
+            background: rgba(56, 189, 248, 0.22);
+            color: #7dd3fc;
+            border-color: rgba(56, 189, 248, 0.65);
+        }
+
+        .school-scroll {
+            margin-top: 0.45rem;
+            max-height: 18rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            padding-right: 0.15rem;
+        }
+
+        .school-meta {
+            display: inline-block;
+            margin-left: 0.35rem;
+            padding: 0.08rem 0.35rem;
+            border-radius: 0.3rem;
+            font-size: 0.625rem;
+            font-weight: 600;
+            background: rgba(56, 189, 248, 0.16);
+            color: #7dd3fc;
+            vertical-align: middle;
+        }
+
+        .school-meta.smk {
+            background: rgba(16, 185, 129, 0.18);
+            color: #6ee7b7;
+        }
     </style>
 </head>
 <body>
@@ -310,6 +381,26 @@
                     </div>
                 </div>
                 <p class="stat-note">Khusus SD saja (BPS 2023/2024): 626 sekolah (513 Negeri, 113 Swasta). Sumber: Dapodik Kemendikdasmen &amp; BPS Kab. Sampang.</p>
+                <details>
+                    <summary id="schoolSummary">Daftar 172 SMA &amp; SMK (klik untuk arahkan ke peta)</summary>
+                    <div class="school-controls">
+                        <input
+                            type="search"
+                            id="schoolSearch"
+                            class="school-search"
+                            placeholder="Cari nama sekolah, NPSN, desa, atau kecamatan..."
+                            aria-label="Cari sekolah SMA atau SMK"
+                        />
+                        <div class="filter-row" id="schoolFilters">
+                            <button type="button" class="filter-pill active" data-filter="ALL">Semua (172)</button>
+                            <button type="button" class="filter-pill" data-filter="SMA">SMA (79)</button>
+                            <button type="button" class="filter-pill" data-filter="SMK">SMK (93)</button>
+                            <button type="button" class="filter-pill" data-filter="NEGERI">Negeri</button>
+                            <button type="button" class="filter-pill" id="toggleAllPinsBtn">Pin Semua di Peta</button>
+                        </div>
+                    </div>
+                    <div class="school-scroll" id="schoolList"></div>
+                </details>
             </section>
 
             <section class="stat-card" aria-labelledby="stat-dinas">
@@ -348,6 +439,7 @@
         crossorigin=""
     ></script>
     <script src="public/sampang-boundary.js"></script>
+    <script src="public/sma-smk-data.js"></script>
     <script>
         const DINAS_DATA = [
             {
@@ -637,6 +729,112 @@
 
         renderOpdList(DINAS_DATA, dinasListEl);
         renderOpdList(BADAN_DATA, badanListEl);
+
+        const SCHOOLS = window.SMA_SMK_DATA || [];
+        const schoolListEl = document.getElementById('schoolList');
+        const schoolSearchEl = document.getElementById('schoolSearch');
+        const toggleAllPinsBtn = document.getElementById('toggleAllPinsBtn');
+        const schoolPinLayer = L.layerGroup().addTo(map);
+        let currentSchoolFilter = 'ALL';
+        let showAllSchoolPins = false;
+
+        function buildSchoolPopup(school) {
+            const fullAddr = `${school.address}, ${school.village}, ${school.kecamatan}`;
+            const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(school.name + ', ' + fullAddr + ', Kabupaten Sampang, Jawa Timur')}`;
+            return `<strong>${school.name}</strong><br>${school.bentuk} ${school.status} • NPSN ${school.npsn}<br>${fullAddr}<br><a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="color:#0284c7;font-weight:600;display:inline-block;margin-top:4px;">Buka di Google Maps &rarr;</a>`;
+        }
+
+        function getFilteredSchools() {
+            const q = schoolSearchEl.value.trim().toLowerCase();
+            return SCHOOLS.filter((s) => {
+                if (currentSchoolFilter === 'SMA' && s.bentuk !== 'SMA') return false;
+                if (currentSchoolFilter === 'SMK' && s.bentuk !== 'SMK') return false;
+                if (currentSchoolFilter === 'NEGERI' && s.status !== 'NEGERI') return false;
+                if (!q) return true;
+                return (
+                    s.name.toLowerCase().includes(q) ||
+                    s.npsn.includes(q) ||
+                    s.village.toLowerCase().includes(q) ||
+                    s.kecamatan.toLowerCase().includes(q) ||
+                    s.address.toLowerCase().includes(q)
+                );
+            });
+        }
+
+        function renderSchoolPins(items) {
+            schoolPinLayer.clearLayers();
+            if (!showAllSchoolPins) return;
+            items.forEach((school) => {
+                const isSmk = school.bentuk === 'SMK';
+                L.circleMarker([school.lat, school.lng], {
+                    radius: 6,
+                    color: isSmk ? '#10b981' : '#38bdf8',
+                    weight: 1.5,
+                    fillColor: isSmk ? '#34d399' : '#7dd3fc',
+                    fillOpacity: 0.85
+                })
+                    .bindPopup(buildSchoolPopup(school))
+                    .addTo(schoolPinLayer);
+            });
+        }
+
+        function renderSchools() {
+            const filtered = getFilteredSchools();
+            schoolListEl.innerHTML = '';
+
+            if (filtered.length === 0) {
+                schoolListEl.innerHTML = '<p class="stat-note">Tidak ada sekolah yang cocok dengan pencarian.</p>';
+                renderSchoolPins(filtered);
+                return;
+            }
+
+            filtered.forEach((school, index) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'dinas-btn';
+                const badgeClass = school.bentuk === 'SMK' ? 'school-meta smk' : 'school-meta';
+                btn.innerHTML = `<span class="dinas-name">${index + 1}. ${school.name}<span class="${badgeClass}">${school.bentuk} ${school.status}</span></span><span class="dinas-addr">${school.address}, ${school.village}, ${school.kecamatan} (NPSN: ${school.npsn})</span>`;
+
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.dinas-btn.active').forEach((el) => el.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    if (window.innerWidth < 768) {
+                        setPanelOpen(false);
+                    }
+
+                    activeMarker
+                        .setLatLng([school.lat, school.lng])
+                        .bindPopup(buildSchoolPopup(school))
+                        .openPopup();
+
+                    map.flyTo([school.lat, school.lng], 15, { duration: 0.85 });
+                });
+
+                schoolListEl.appendChild(btn);
+            });
+
+            renderSchoolPins(filtered);
+        }
+
+        document.querySelectorAll('#schoolFilters .filter-pill[data-filter]').forEach((pill) => {
+            pill.addEventListener('click', () => {
+                document.querySelectorAll('#schoolFilters .filter-pill[data-filter]').forEach((p) => p.classList.remove('active'));
+                pill.classList.add('active');
+                currentSchoolFilter = pill.dataset.filter;
+                renderSchools();
+            });
+        });
+
+        toggleAllPinsBtn.addEventListener('click', () => {
+            showAllSchoolPins = !showAllSchoolPins;
+            toggleAllPinsBtn.classList.toggle('active', showAllSchoolPins);
+            toggleAllPinsBtn.textContent = showAllSchoolPins ? 'Sembunyikan Pin' : 'Pin Semua di Peta';
+            renderSchoolPins(getFilteredSchools());
+        });
+
+        schoolSearchEl.addEventListener('input', renderSchools);
+        renderSchools();
     </script>
 </body>
 </html>
