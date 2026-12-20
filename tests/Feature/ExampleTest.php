@@ -17,5 +17,8 @@ class ExampleTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Hello World');
         $response->assertSee('Peta Kabupaten Sampang');
+        $response->assertSee('1.046.574 jiwa');
+        $response->assertSee('2.485 satuan');
+        $response->assertSee('16 Dinas');
     }
 }
