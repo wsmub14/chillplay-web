@@ -294,6 +294,96 @@
             background: rgba(16, 185, 129, 0.18);
             color: #6ee7b7;
         }
+
+        .cctv-marker-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #dc2626;
+            border: 2px solid #ffffff;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.55);
+            cursor: pointer;
+        }
+
+        .cctv-popup {
+            width: 300px;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        .cctv-popup-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .cctv-popup-title {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .cctv-status {
+            font-size: 0.6875rem;
+            font-weight: 700;
+            padding: 0.12rem 0.45rem;
+            border-radius: 9999px;
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .cctv-status.live {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .cctv-status.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .cctv-popup-loc {
+            font-size: 0.75rem;
+            color: #475569;
+            margin-bottom: 0.45rem;
+        }
+
+        .cctv-cams {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+            margin-bottom: 0.45rem;
+        }
+
+        .cctv-cam-btn {
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #334155;
+            border-radius: 0.35rem;
+            padding: 0.2rem 0.45rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .cctv-cam-btn.active {
+            background: #0284c7;
+            border-color: #0284c7;
+            color: #ffffff;
+        }
+
+        .cctv-video {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #0f172a;
+            border-radius: 0.45rem;
+            display: block;
+        }
     </style>
 </head>
 <body>
@@ -429,6 +519,19 @@
                 </details>
                 <p class="stat-note">Sumber: Portal Resmi Pemkab Sampang (sampangkab.go.id).</p>
             </section>
+
+            <section class="stat-card" aria-labelledby="stat-cctv">
+                <div class="stat-label">
+                    <span id="stat-cctv">CCTV Lantas Live</span>
+                    <span class="stat-period">5 Titik • 19 Kamera</span>
+                </div>
+                <div class="stat-value">5 Lokasi Pantau</div>
+                <details open>
+                    <summary>Daftar CCTV Lantas (klik untuk buka video di peta)</summary>
+                    <div class="dinas-items" id="cctvList"></div>
+                </details>
+                <p class="stat-note">Sumber: CCTV Pemkab Sampang (sampangkab.go.id/cctv).</p>
+            </section>
         </div>
     </aside>
 
@@ -438,8 +541,10 @@
         src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         crossorigin=""
     ></script>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js" crossorigin=""></script>
     <script src="public/sampang-boundary.js"></script>
     <script src="public/sma-smk-data.js"></script>
+    <script src="public/cctv-lantas-data.js"></script>
     <script>
         const DINAS_DATA = [
             {
@@ -835,6 +940,143 @@
 
         schoolSearchEl.addEventListener('input', renderSchools);
         renderSchools();
+
+        const CCTV_LOCATIONS = window.CCTV_LANTAS_DATA || [];
+        const cctvListEl = document.getElementById('cctvList');
+        let activeHls = null;
+
+        function destroyActiveHls() {
+            if (activeHls) {
+                activeHls.destroy();
+                activeHls = null;
+            }
+        }
+
+        map.on('popupclose', destroyActiveHls);
+
+        function playCctvStream(streamUrl, videoEl, statusEl) {
+            destroyActiveHls();
+            statusEl.className = 'cctv-status';
+            statusEl.textContent = 'Menghubungkan...';
+
+            if (window.Hls && Hls.isSupported()) {
+                activeHls = new Hls({ enableWorker: true, lowLatencyMode: false });
+                activeHls.loadSource(streamUrl);
+                activeHls.attachMedia(videoEl);
+                activeHls.on(Hls.Events.MANIFEST_PARSED, () => {
+                    statusEl.className = 'cctv-status live';
+                    statusEl.textContent = 'LIVE';
+                    videoEl.play().catch(() => {});
+                });
+                activeHls.on(Hls.Events.ERROR, (_evt, data) => {
+                    if (data.fatal) {
+                        statusEl.className = 'cctv-status error';
+                        statusEl.textContent = 'Offline';
+                    }
+                });
+            } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
+                videoEl.src = streamUrl;
+                videoEl.addEventListener('loadedmetadata', () => {
+                    statusEl.className = 'cctv-status live';
+                    statusEl.textContent = 'LIVE';
+                    videoEl.play().catch(() => {});
+                }, { once: true });
+            } else {
+                statusEl.className = 'cctv-status error';
+                statusEl.textContent = 'Tidak didukung';
+            }
+        }
+
+        function createCctvPopupNode(cctv) {
+            const wrap = document.createElement('div');
+            wrap.className = 'cctv-popup';
+
+            const head = document.createElement('div');
+            head.className = 'cctv-popup-head';
+            head.innerHTML = `<span class="cctv-popup-title">CCTV ${cctv.name}</span>`;
+            const statusEl = document.createElement('span');
+            statusEl.className = 'cctv-status';
+            statusEl.textContent = 'Menghubungkan...';
+            head.appendChild(statusEl);
+
+            const locEl = document.createElement('div');
+            locEl.className = 'cctv-popup-loc';
+            locEl.textContent = cctv.location;
+
+            const camsEl = document.createElement('div');
+            camsEl.className = 'cctv-cams';
+
+            const videoEl = document.createElement('video');
+            videoEl.className = 'cctv-video';
+            videoEl.playsInline = true;
+            videoEl.muted = true;
+            videoEl.controls = true;
+            videoEl.autoplay = true;
+
+            cctv.cameras.forEach((cam, idx) => {
+                const camBtn = document.createElement('button');
+                camBtn.type = 'button';
+                camBtn.className = idx === 0 ? 'cctv-cam-btn active' : 'cctv-cam-btn';
+                camBtn.textContent = cam.label;
+                camBtn.addEventListener('click', () => {
+                    camsEl.querySelectorAll('.cctv-cam-btn').forEach((b) => b.classList.remove('active'));
+                    camBtn.classList.add('active');
+                    playCctvStream(cam.url, videoEl, statusEl);
+                });
+                camsEl.appendChild(camBtn);
+            });
+
+            const linkEl = document.createElement('a');
+            linkEl.href = 'https://sampangkab.go.id/cctv?categ=submit&switchcheckbox=&r3=Lantas';
+            linkEl.target = '_blank';
+            linkEl.rel = 'noopener noreferrer';
+            linkEl.style.cssText = 'color:#0284c7;font-size:0.72rem;font-weight:600;display:inline-block;margin-top:6px;';
+            linkEl.innerHTML = 'Buka Portal CCTV Sampang &rarr;';
+
+            wrap.appendChild(head);
+            wrap.appendChild(locEl);
+            wrap.appendChild(camsEl);
+            wrap.appendChild(videoEl);
+            wrap.appendChild(linkEl);
+
+            if (cctv.cameras.length > 0) {
+                setTimeout(() => playCctvStream(cctv.cameras[0].url, videoEl, statusEl), 50);
+            }
+
+            return wrap;
+        }
+
+        const cctvIcon = L.divIcon({
+            className: '',
+            iconSize: [32, 32],
+            iconAnchor: [16, 16],
+            popupAnchor: [0, -16],
+            html: '<div class="cctv-marker-icon" title="Klik untuk melihat video CCTV"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 10.5V6.75a2.25 2.25 0 0 0-2.25-2.25H4.5A2.25 2.25 0 0 0 2.25 6.75v10.5A2.25 2.25 0 0 0 4.5 19.5h9.75a2.25 2.25 0 0 0 2.25-2.25v-3.75l5.25 3.375V7.125L16.5 10.5Z"/></svg></div>'
+        });
+
+        CCTV_LOCATIONS.forEach((cctv, index) => {
+            const marker = L.marker([cctv.lat, cctv.lng], { icon: cctvIcon }).addTo(map);
+            marker.bindPopup(() => createCctvPopupNode(cctv), { maxWidth: 340, minWidth: 300 });
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'dinas-btn';
+            btn.innerHTML = `<span class="dinas-name">${index + 1}. CCTV ${cctv.name} <span class="school-meta smk">${cctv.cameras.length} Kamera</span></span><span class="dinas-addr">${cctv.location}</span>`;
+
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.dinas-btn.active').forEach((el) => el.classList.remove('active'));
+                btn.classList.add('active');
+
+                if (window.innerWidth < 768) {
+                    setPanelOpen(false);
+                }
+
+                map.flyTo([cctv.lat, cctv.lng], 16, { duration: 0.85 });
+                marker.openPopup();
+            });
+
+            cctvListEl.appendChild(btn);
+        });
     </script>
 </body>
 </html>
