@@ -1026,18 +1026,10 @@
                 camsEl.appendChild(camBtn);
             });
 
-            const linkEl = document.createElement('a');
-            linkEl.href = 'https://sampangkab.go.id/cctv?categ=submit&switchcheckbox=&r3=Lantas';
-            linkEl.target = '_blank';
-            linkEl.rel = 'noopener noreferrer';
-            linkEl.style.cssText = 'color:#0284c7;font-size:0.72rem;font-weight:600;display:inline-block;margin-top:6px;';
-            linkEl.innerHTML = 'Buka Portal CCTV Sampang &rarr;';
-
             wrap.appendChild(head);
             wrap.appendChild(locEl);
             wrap.appendChild(camsEl);
             wrap.appendChild(videoEl);
-            wrap.appendChild(linkEl);
 
             if (cctv.cameras.length > 0) {
                 setTimeout(() => playCctvStream(cctv.cameras[0].url, videoEl, statusEl), 50);
