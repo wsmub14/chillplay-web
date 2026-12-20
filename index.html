@@ -427,9 +427,9 @@
             },
             {
                 name: 'Dinas Perpustakaan dan Kearsipan (DISPUSIP)',
-                address: 'Jl. KH. Wahid Hasyim No. 147, Gn. Sekar, Kec. Sampang 69216',
-                lat: -7.190358,
-                lng: 113.2465531
+                address: 'Jl. Merapi, Rw. III, Rong Tengah, Kec. Sampang, Kabupaten Sampang, Jawa Timur 69216',
+                lat: -7.1962116,
+                lng: 113.2510913
             },
             {
                 name: 'Dinas Perikanan (DISKAN)',
