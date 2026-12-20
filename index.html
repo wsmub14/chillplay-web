@@ -331,7 +331,10 @@
                 <details open>
                     <summary>Daftar 16 Dinas (klik untuk arahkan ke peta)</summary>
                     <div class="dinas-items" id="dinasList"></div>
-                    <p class="stat-note">Unsur Sekretariat, Inspektorat &amp; Badan (8): Setda, Setwan DPRD, Inspektorat Daerah, Bappedalitbang, BPPKAD, BKPSDM, Bakesbangpol, BPBD.</p>
+                </details>
+                <details open>
+                    <summary>Daftar 8 Sekretariat, Inspektorat &amp; Badan (klik untuk arahkan ke peta)</summary>
+                    <div class="dinas-items" id="badanList"></div>
                 </details>
                 <p class="stat-note">Sumber: Portal Resmi Pemkab Sampang (sampangkab.go.id).</p>
             </section>
@@ -445,10 +448,62 @@
             }
         ];
 
+        const BADAN_DATA = [
+            {
+                name: 'Sekretariat Daerah (SETDA)',
+                address: 'Jl. Jamaluddin No. 1A, Gn. Sekar, Kec. Sampang 69213',
+                lat: -7.1881434,
+                lng: 113.2372156
+            },
+            {
+                name: 'Sekretariat DPRD (SETWAN)',
+                address: 'Jl. Wijaya Kusuma No. 1C, Gn. Sekar, Kec. Sampang 69216',
+                lat: -7.1877616,
+                lng: 113.2397224
+            },
+            {
+                name: 'Inspektorat Daerah',
+                address: 'Jl. Rajawali No. 36, Bledanah, Karang Dalem, Kec. Sampang 69216',
+                lat: -7.1962858,
+                lng: 113.2444877
+            },
+            {
+                name: 'Bappedalitbang',
+                address: 'Jl. Jamaluddin No. 1B, Gn. Sekar, Kec. Sampang 69212',
+                lat: -7.1870887,
+                lng: 113.2374312
+            },
+            {
+                name: 'BPPKAD',
+                address: 'Jl. Rajawali No. 4, Bledanah, Karang Dalem, Kec. Sampang 69216',
+                lat: -7.1958337,
+                lng: 113.2446816
+            },
+            {
+                name: 'BKPSDM',
+                address: 'Jl. KH. Wahid Hasyim No. 43, Gn. Sekar, Kec. Sampang 69213',
+                lat: -7.1881521,
+                lng: 113.2426628
+            },
+            {
+                name: 'Bakesbangpol',
+                address: 'Jl. Trunojoyo, Rw. V, Rong Tengah, Kec. Sampang 69216',
+                lat: -7.1982326,
+                lng: 113.2505854
+            },
+            {
+                name: 'BPBD',
+                address: 'Jl. Kusuma Bangsa No. 24, Rw. II, Gn. Sekar, Kec. Sampang 69216',
+                lat: -7.1804434,
+                lng: 113.2378475
+            }
+        ];
+
         const toggleBtn = document.getElementById('togglePanelBtn');
         const panelBody = document.getElementById('panelBody');
         const resetMapBtn = document.getElementById('resetMapBtn');
         const dinasListEl = document.getElementById('dinasList');
+        const badanListEl = document.getElementById('badanList');
 
         function setPanelOpen(open) {
             if (open) {
@@ -552,31 +607,36 @@
             fitSampangView();
         });
 
-        DINAS_DATA.forEach((dinas, index) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'dinas-btn';
-            btn.innerHTML = `<span class="dinas-name">${index + 1}. ${dinas.name}</span><span class="dinas-addr">${dinas.address}</span>`;
+        function renderOpdList(items, containerEl) {
+            items.forEach((item, index) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'dinas-btn';
+                btn.innerHTML = `<span class="dinas-name">${index + 1}. ${item.name}</span><span class="dinas-addr">${item.address}</span>`;
 
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.dinas-btn.active').forEach((el) => el.classList.remove('active'));
-                btn.classList.add('active');
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.dinas-btn.active').forEach((el) => el.classList.remove('active'));
+                    btn.classList.add('active');
 
-                if (window.innerWidth < 768) {
-                    setPanelOpen(false);
-                }
+                    if (window.innerWidth < 768) {
+                        setPanelOpen(false);
+                    }
 
-                const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dinas.name + ', ' + dinas.address + ', Jawa Timur')}`;
-                activeMarker
-                    .setLatLng([dinas.lat, dinas.lng])
-                    .bindPopup(`<strong>${dinas.name}</strong><br>${dinas.address}<br><a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="color:#0284c7;font-weight:600;display:inline-block;margin-top:4px;">Buka di Google Maps &rarr;</a>`)
-                    .openPopup();
+                    const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.name + ', ' + item.address + ', Jawa Timur')}`;
+                    activeMarker
+                        .setLatLng([item.lat, item.lng])
+                        .bindPopup(`<strong>${item.name}</strong><br>${item.address}<br><a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="color:#0284c7;font-weight:600;display:inline-block;margin-top:4px;">Buka di Google Maps &rarr;</a>`)
+                        .openPopup();
 
-                map.flyTo([dinas.lat, dinas.lng], 16, { duration: 0.85 });
+                    map.flyTo([item.lat, item.lng], 16, { duration: 0.85 });
+                });
+
+                containerEl.appendChild(btn);
             });
+        }
 
-            dinasListEl.appendChild(btn);
-        });
+        renderOpdList(DINAS_DATA, dinasListEl);
+        renderOpdList(BADAN_DATA, badanListEl);
     </script>
 </body>
 </html>
