@@ -379,15 +379,15 @@
             },
             {
                 name: 'Dinas Koperasi, Perindustrian & Perdagangan (DISKOPINDAG)',
-                address: 'Jl. Raya Diponegoro No. 52A, Banyuanyar, Kec. Sampang 69216',
+                address: 'Jl. Diponegoro No. 52A, Randar Kumalas, Banyuanyar, Kec. Sampang 69216',
                 lat: -7.2118,
                 lng: 113.2646
             },
             {
                 name: 'Dinas Pertanian dan Ketahanan Pangan (DISPERTA KP)',
-                address: 'Kawasan Gunung Sekar, Kec. Sampang 69216',
-                lat: -7.1874,
-                lng: 113.2421
+                address: 'Jl. Jaksa Agung Suprapto No. 59, Gn. Sekar, Kec. Sampang 69216',
+                lat: -7.1814,
+                lng: 113.2334
             },
             {
                 name: 'Dinas Lingkungan Hidup (DLH)',
@@ -433,13 +433,13 @@
             },
             {
                 name: 'Dinas Perikanan (DISKAN)',
-                address: 'Jl. Pliyan, Tanggumong, Kec. Sampang 69216',
-                lat: -7.1742,
-                lng: 113.2394
+                address: 'Jl. Jaksa Agung Suprapto No. 55, Tanggumong, Kec. Sampang 69216',
+                lat: -7.1813,
+                lng: 113.2333
             },
             {
                 name: 'Dinas Pemadam Kebakaran dan Penyelamatan (DISDAMKAR)',
-                address: 'Jl. Kusuma Bangsa No. 24, Kec. Sampang',
+                address: 'Jl. Kusuma Bangsa No. 24, Gn. Sekar, Kec. Sampang 69216',
                 lat: -7.1849,
                 lng: 113.2380
             }
@@ -566,9 +566,10 @@
                     setPanelOpen(false);
                 }
 
+                const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dinas.name + ', ' + dinas.address + ', Jawa Timur')}`;
                 activeMarker
                     .setLatLng([dinas.lat, dinas.lng])
-                    .bindPopup(`<strong>${dinas.name}</strong><br>${dinas.address}`)
+                    .bindPopup(`<strong>${dinas.name}</strong><br>${dinas.address}<br><a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="color:#0284c7;font-weight:600;display:inline-block;margin-top:4px;">Buka di Google Maps &rarr;</a>`)
                     .openPopup();
 
                 map.flyTo([dinas.lat, dinas.lng], 16, { duration: 0.85 });
