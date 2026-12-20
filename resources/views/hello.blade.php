@@ -428,8 +428,8 @@
             {
                 name: 'Dinas Perpustakaan dan Kearsipan (DISPUSIP)',
                 address: 'Jl. KH. Wahid Hasyim No. 147, Gn. Sekar, Kec. Sampang 69216',
-                lat: -7.1929,
-                lng: 113.2516
+                lat: -7.19009,
+                lng: 113.24658
             },
             {
                 name: 'Dinas Perikanan (DISKAN)',
