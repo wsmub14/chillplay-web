@@ -101,10 +101,7 @@
 </head>
 <body>
     <main>
-        <h1>Hello World!</h1>
-        <p>Aplikasi web sederhana ini dibuat menggunakan framework Laravel.</p>
-        <span class="badge">Laravel v{{ app()->version() }}</span>
-
+    
         <section class="map-section" aria-labelledby="map-title">
             <div class="map-header">
                 <h2 id="map-title">Peta Kabupaten Sampang</h2>
