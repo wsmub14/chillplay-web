@@ -350,98 +350,98 @@
             {
                 name: 'Dinas Pendidikan (DISDIK)',
                 address: 'Jl. Jaksa Agung Suprapto No. 77, Tanggumong, Kec. Sampang 69213',
-                lat: -7.1806,
-                lng: 113.2329
+                lat: -7.185633,
+                lng: 113.2383987
             },
             {
                 name: 'Dinas Kesehatan dan Keluarga Berencana (DINKES KB)',
                 address: 'Jl. KH. Wahid Hasyim No. 53, Gn. Sekar, Kec. Sampang 69213',
-                lat: -7.1918,
-                lng: 113.2495
+                lat: -7.1869903,
+                lng: 113.2404541
             },
             {
                 name: 'Dinas Pekerjaan Umum dan Penataan Ruang (DPUPR)',
                 address: 'Jl. Jaksa Agung Suprapto No. 9A, Kec. Sampang',
-                lat: -7.1823,
-                lng: 113.2341
+                lat: -7.1825008,
+                lng: 113.2354275
             },
             {
                 name: 'Dinas Perhubungan (DISHUB)',
                 address: 'Jl. Raya Pliyang No. 1A, Tanggumong, Kec. Sampang',
-                lat: -7.1745,
-                lng: 113.2382
+                lat: -7.1769428,
+                lng: 113.2271453
             },
             {
                 name: 'Dinas Sosial, Pemberdayaan Perempuan & PA (DINSOS PPPA)',
                 address: 'Jl. Rajawali No. 7, Bledanah, Karang Dalem, Kec. Sampang 69216',
-                lat: -7.2019,
-                lng: 113.2389
+                lat: -7.1972856,
+                lng: 113.2439994
             },
             {
                 name: 'Dinas Koperasi, Perindustrian & Perdagangan (DISKOPINDAG)',
                 address: 'Jl. Diponegoro No. 52A, Randar Kumalas, Banyuanyar, Kec. Sampang 69216',
-                lat: -7.2118,
-                lng: 113.2646
+                lat: -7.2117878,
+                lng: 113.2633517
             },
             {
                 name: 'Dinas Pertanian dan Ketahanan Pangan (DISPERTA KP)',
                 address: 'Jl. Jaksa Agung Suprapto No. 59, Gn. Sekar, Kec. Sampang 69216',
-                lat: -7.1814,
-                lng: 113.2334
+                lat: -7.1835956,
+                lng: 113.2359626
             },
             {
                 name: 'Dinas Lingkungan Hidup (DLH)',
                 address: 'Jl. Barisan Indah No. 26, Gn. Sekar, Kec. Sampang 69216',
-                lat: -7.1833,
-                lng: 113.2382
+                lat: -7.1831448,
+                lng: 113.2384435
             },
             {
                 name: 'Dinas Kependudukan dan Pencatatan Sipil (DISPENDUKCAPIL)',
                 address: 'Jl. Kusuma Bangsa No. 17A, Kec. Sampang 69213',
-                lat: -7.1846,
-                lng: 113.2375
+                lat: -7.1821409,
+                lng: 113.2374519
             },
             {
                 name: 'Dinas Pemberdayaan Masyarakat dan Desa (DPMD)',
                 address: 'Kompleks Perkantoran Pemkab, Jl. Jaksa Agung Suprapto No. 51, Sampang',
-                lat: -7.1812,
-                lng: 113.2333
+                lat: -7.1827591,
+                lng: 113.2350152
             },
             {
                 name: 'Dinas Komunikasi dan Informatika (DISKOMINFO)',
                 address: 'Jl. Raya Pliyang No. 20, Tanggumong, Kec. Sampang 69216',
-                lat: -7.1739,
-                lng: 113.2389
+                lat: -7.1773608,
+                lng: 113.2271024
             },
             {
                 name: 'Dinas Penanaman Modal dan PTSP (DPMPTSP)',
                 address: 'Jl. KH. Wahid Hasyim No. 143, Kec. Sampang',
-                lat: -7.1926,
-                lng: 113.2510
+                lat: -7.1902715,
+                lng: 113.2464173
             },
             {
                 name: 'Dinas Pemuda, Olahraga, Kebudayaan & Pariwisata (DISPORABUDPAR)',
                 address: 'Jl. Rajawali No. 8, RT. 04, Karang Dalem, Kec. Sampang',
-                lat: -7.2023,
-                lng: 113.2393
+                lat: -7.199794,
+                lng: 113.2417002
             },
             {
                 name: 'Dinas Perpustakaan dan Kearsipan (DISPUSIP)',
                 address: 'Jl. KH. Wahid Hasyim No. 147, Gn. Sekar, Kec. Sampang 69216',
-                lat: -7.19009,
-                lng: 113.24658
+                lat: -7.190358,
+                lng: 113.2465531
             },
             {
                 name: 'Dinas Perikanan (DISKAN)',
                 address: 'Jl. Jaksa Agung Suprapto No. 55, Tanggumong, Kec. Sampang 69216',
-                lat: -7.1813,
-                lng: 113.2333
+                lat: -7.1805968,
+                lng: 113.2325941
             },
             {
                 name: 'Dinas Pemadam Kebakaran dan Penyelamatan (DISDAMKAR)',
                 address: 'Jl. Kusuma Bangsa No. 24, Gn. Sekar, Kec. Sampang 69216',
-                lat: -7.1849,
-                lng: 113.2380
+                lat: -7.1814666,
+                lng: 113.2375354
             }
         ];
 
