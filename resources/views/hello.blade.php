@@ -71,18 +71,6 @@
             color: #cbd5e1;
         }
 
-        .badge {
-            display: inline-block;
-            margin-top: 0.45rem;
-            padding: 0.18rem 0.55rem;
-            font-size: 0.7rem;
-            font-weight: 500;
-            border-radius: 9999px;
-            background: rgba(244, 63, 94, 0.2);
-            color: #fda4af;
-            border: 1px solid rgba(244, 63, 94, 0.35);
-        }
-
         .header-actions {
             display: flex;
             gap: 0.35rem;
@@ -243,7 +231,6 @@
             <div>
                 <h1>Peta Kabupaten Sampang</h1>
                 <p class="panel-subtitle">Madura, Jawa Timur • 14 Kecamatan</p>
-                <span class="badge">Hello World • Laravel v{{ app()->version() }}</span>
             </div>
             <div class="header-actions">
                 <button
