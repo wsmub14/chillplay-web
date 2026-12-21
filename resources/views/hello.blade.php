@@ -309,6 +309,11 @@
             cursor: pointer;
         }
 
+        .cctv-marker-icon.publik {
+            background: #0284c7;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.55);
+        }
+
         .cctv-popup {
             width: 300px;
             font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -522,13 +527,17 @@
 
             <section class="stat-card" aria-labelledby="stat-cctv">
                 <div class="stat-label">
-                    <span id="stat-cctv">CCTV Lantas Live</span>
-                    <span class="stat-period">5 Titik • 19 Kamera</span>
+                    <span id="stat-cctv">CCTV Pemkab Sampang</span>
+                    <span class="stat-period">8 Titik • 36 Kamera</span>
                 </div>
-                <div class="stat-value">5 Lokasi Pantau</div>
+                <div class="stat-value">8 Lokasi Pantau</div>
                 <details open>
-                    <summary>Daftar CCTV Lantas (klik untuk buka video di peta)</summary>
+                    <summary>Daftar 5 CCTV Lantas (klik untuk buka video)</summary>
                     <div class="dinas-items" id="cctvList"></div>
+                </details>
+                <details open>
+                    <summary>Daftar 3 CCTV Area Publik (klik untuk buka video)</summary>
+                    <div class="dinas-items" id="cctvPublikList"></div>
                 </details>
                 <p class="stat-note">Sumber: CCTV Pemkab Sampang (sampangkab.go.id/cctv).</p>
             </section>
@@ -943,6 +952,7 @@
 
         const CCTV_LOCATIONS = window.CCTV_LANTAS_DATA || [];
         const cctvListEl = document.getElementById('cctvList');
+        const cctvPublikListEl = document.getElementById('cctvPublikList');
         let activeHls = null;
 
         function destroyActiveHls() {
@@ -1038,22 +1048,35 @@
             return wrap;
         }
 
-        const cctvIcon = L.divIcon({
-            className: '',
-            iconSize: [32, 32],
-            iconAnchor: [16, 16],
-            popupAnchor: [0, -16],
-            html: '<div class="cctv-marker-icon" title="Klik untuk melihat video CCTV"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 10.5V6.75a2.25 2.25 0 0 0-2.25-2.25H4.5A2.25 2.25 0 0 0 2.25 6.75v10.5A2.25 2.25 0 0 0 4.5 19.5h9.75a2.25 2.25 0 0 0 2.25-2.25v-3.75l5.25 3.375V7.125L16.5 10.5Z"/></svg></div>'
-        });
+        function createCctvIcon(isPublik) {
+            const cls = isPublik ? 'cctv-marker-icon publik' : 'cctv-marker-icon';
+            return L.divIcon({
+                className: '',
+                iconSize: [32, 32],
+                iconAnchor: [16, 16],
+                popupAnchor: [0, -16],
+                html: `<div class="${cls}" title="Klik untuk melihat video CCTV"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 10.5V6.75a2.25 2.25 0 0 0-2.25-2.25H4.5A2.25 2.25 0 0 0 2.25 6.75v10.5A2.25 2.25 0 0 0 4.5 19.5h9.75a2.25 2.25 0 0 0 2.25-2.25v-3.75l5.25 3.375V7.125L16.5 10.5Z"/></svg></div>`
+            });
+        }
 
-        CCTV_LOCATIONS.forEach((cctv, index) => {
-            const marker = L.marker([cctv.lat, cctv.lng], { icon: cctvIcon }).addTo(map);
+        const cctvLantasIcon = createCctvIcon(false);
+        const cctvPublikIcon = createCctvIcon(true);
+        let lantasIdx = 0;
+        let publikIdx = 0;
+
+        CCTV_LOCATIONS.forEach((cctv) => {
+            const isPublik = cctv.category === 'Area Publik';
+            const marker = L.marker([cctv.lat, cctv.lng], {
+                icon: isPublik ? cctvPublikIcon : cctvLantasIcon
+            }).addTo(map);
             marker.bindPopup(() => createCctvPopupNode(cctv), { maxWidth: 340, minWidth: 300 });
 
+            const num = isPublik ? ++publikIdx : ++lantasIdx;
+            const badgeCls = isPublik ? 'school-meta' : 'school-meta smk';
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'dinas-btn';
-            btn.innerHTML = `<span class="dinas-name">${index + 1}. CCTV ${cctv.name} <span class="school-meta smk">${cctv.cameras.length} Kamera</span></span><span class="dinas-addr">${cctv.location}</span>`;
+            btn.innerHTML = `<span class="dinas-name">${num}. CCTV ${cctv.name} <span class="${badgeCls}">${cctv.cameras.length} Kamera</span></span><span class="dinas-addr">${cctv.location}</span>`;
 
             btn.addEventListener('click', () => {
                 document.querySelectorAll('.dinas-btn.active').forEach((el) => el.classList.remove('active'));
@@ -1067,7 +1090,7 @@
                 marker.openPopup();
             });
 
-            cctvListEl.appendChild(btn);
+            (isPublik ? cctvPublikListEl : cctvListEl).appendChild(btn);
         });
     </script>
 </body>
