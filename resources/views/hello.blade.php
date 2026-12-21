@@ -553,7 +553,7 @@
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js" crossorigin=""></script>
     <script src="/sampang-boundary.js"></script>
     <script src="/sma-smk-data.js"></script>
-    <script src="/cctv-lantas-data.js"></script>
+    <script src="/cctv-lantas-data.js?v=2"></script>
     <script>
         const DINAS_DATA = [
             {
