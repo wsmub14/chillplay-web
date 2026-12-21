@@ -516,12 +516,32 @@
 
         .kec-village-list {
             margin: 0.45rem 0 0;
-            padding-left: 1.1rem;
+            padding-left: 0;
+            list-style: none;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 0.2rem 0.6rem;
+            gap: 0.3rem;
             color: #cbd5e1;
             font-size: 0.71rem;
+        }
+
+        .village-btn {
+            width: 100%;
+            text-align: left;
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(192, 132, 252, 0.25);
+            border-radius: 0.35rem;
+            padding: 0.25rem 0.4rem;
+            color: #e2e8f0;
+            font-size: 0.7rem;
+            cursor: pointer;
+        }
+
+        .village-btn:hover,
+        .village-btn.active {
+            background: rgba(192, 132, 252, 0.22);
+            border-color: #c084fc;
+            color: #ffffff;
         }
     </style>
 </head>
@@ -679,6 +699,7 @@
     </aside>
 
     <div class="map-top-controls">
+        <button type="button" class="map-pill-btn" id="desaToggleBtn">Batas Desa</button>
         <button type="button" class="map-pill-btn" id="basemapToggleBtn">Peta Jalan</button>
     </div>
 
@@ -712,6 +733,7 @@
         <div class="kec-legend-item"><span class="kec-swatch" style="background:#f59e0b;"></span>Sedang (501–1.000/km&sup2;)</div>
         <div class="kec-legend-item"><span class="kec-swatch" style="background:#ef4444;"></span>Tinggi (&gt; 1.000/km&sup2;)</div>
         <div class="kec-legend-item" style="margin-top:0.35rem;padding-top:0.3rem;border-top:1px solid rgba(255,255,255,0.12);"><span class="kec-swatch" style="background:#2563eb;"></span>Kecamatan Terpilih</div>
+        <div class="kec-legend-item"><span class="kec-swatch" style="background:#c084fc;"></span>Batas Desa / Kel.</div>
     </div>
 
     <main id="map" role="region" aria-label="Peta interaktif penuh layar Kabupaten Sampang"></main>
@@ -723,6 +745,7 @@
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js" crossorigin=""></script>
     <script src="/sampang-boundary.js"></script>
     <script src="/sampang-kecamatan.js"></script>
+    <script src="/sampang-desa.js"></script>
     <script src="/sma-smk-data.js"></script>
     <script src="/cctv-lantas-data.js?v=2"></script>
     <script>
@@ -972,6 +995,82 @@
         }
 
         const kecGeo = window.SAMPANG_KECAMATAN_GEO;
+        const desaGeo = window.SAMPANG_DESA_GEO;
+        const desaLayer = L.layerGroup().addTo(map);
+        const desaToggleBtn = document.getElementById('desaToggleBtn');
+        let showAllDesa = false;
+        let selectedDesaLayer = null;
+
+        function styleDesa(isSelected) {
+            return isSelected
+                ? { color: '#ffffff', weight: 2.2, dashArray: '', fillColor: '#a855f7', fillOpacity: 0.55 }
+                : { color: '#ffffff', weight: 1.2, dashArray: '3', fillColor: '#c084fc', fillOpacity: 0.28 };
+        }
+
+        function renderDesaPolygons(kecNameFilter) {
+            desaLayer.clearLayers();
+            selectedDesaLayer = null;
+            if (!desaGeo) return;
+
+            const normFilter = kecNameFilter ? kecNameFilter.replace(/\s+/g, '') : null;
+            const features = normFilter
+                ? desaGeo.features.filter((f) => (f.properties.kec || '').replace(/\s+/g, '') === normFilter)
+                : desaGeo.features;
+
+            const geoLayer = L.geoJSON({ type: 'FeatureCollection', features }, {
+                style: () => styleDesa(false),
+                onEachFeature: (feature, layer) => {
+                    const p = feature.properties;
+                    layer.bindTooltip(
+                        `<strong>DESA / KEL. ${p.name}</strong><br>Kec. ${p.kec}`,
+                        { sticky: true }
+                    );
+                    layer.bindPopup(
+                        `<strong>Desa / Kel. ${p.name}</strong><br>Kecamatan: ${p.kec}<br>Kabupaten: Sampang<br>Luas Wilayah: ${Number(p.area_m2).toLocaleString('id-ID')} m&sup2;`
+                    );
+
+                    layer.on('mouseover', () => {
+                        if (selectedDesaLayer !== layer) {
+                            layer.setStyle(styleDesa(true));
+                        }
+                    });
+                    layer.on('mouseout', () => {
+                        if (selectedDesaLayer !== layer) {
+                            geoLayer.resetStyle(layer);
+                        }
+                    });
+                    layer.on('click', (e) => {
+                        L.DomEvent.stopPropagation(e);
+                        if (selectedDesaLayer) {
+                            geoLayer.resetStyle(selectedDesaLayer);
+                        }
+                        selectedDesaLayer = layer;
+                        layer.setStyle(styleDesa(true));
+
+                        const isDesktop = window.innerWidth >= 768;
+                        map.fitBounds(layer.getBounds(), {
+                            paddingTopLeft: isDesktop ? [395, 24] : [20, 20],
+                            paddingBottomRight: [24, 24]
+                        });
+                        layer.openPopup();
+                    });
+                }
+            }).addTo(desaLayer);
+            return geoLayer;
+        }
+
+        desaToggleBtn.addEventListener('click', () => {
+            showAllDesa = !showAllDesa;
+            desaToggleBtn.textContent = showAllDesa ? 'Sembunyikan Desa' : 'Batas Desa';
+            if (showAllDesa) {
+                renderDesaPolygons(null);
+            } else if (selectedKecLayer) {
+                renderDesaPolygons(selectedKecLayer.feature.properties.name);
+            } else {
+                desaLayer.clearLayers();
+            }
+        });
+
         const kecLayer = kecGeo ? L.geoJSON(kecGeo, {
             style: styleKecamatan,
             onEachFeature: (feature, layer) => {
@@ -998,7 +1097,9 @@
                         kecLayer.resetStyle(selectedKecLayer);
                     }
                     selectedKecLayer = layer;
-                    layer.setStyle({ fillColor: '#2563eb', fillOpacity: 0.55, weight: 2.5, dashArray: '' });
+                    layer.setStyle({ fillColor: '#2563eb', fillOpacity: 0.35, weight: 2.5, dashArray: '' });
+
+                    const activeDesaGeoLayer = renderDesaPolygons(p.name);
 
                     kecDetailTitle.textContent = `KEC. ${p.name}`;
                     kecDetailCount.textContent = `${(p.villages || []).length} Desa / Kelurahan`;
@@ -1007,7 +1108,27 @@
                     kecVillageList.innerHTML = '';
                     (p.villages || []).forEach((v) => {
                         const li = document.createElement('li');
-                        li.textContent = v;
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'village-btn';
+                        btn.textContent = v;
+                        btn.addEventListener('click', () => {
+                            document.querySelectorAll('.village-btn.active').forEach((b) => b.classList.remove('active'));
+                            btn.classList.add('active');
+                            if (!activeDesaGeoLayer) return;
+                            const vNorm = v.toLowerCase().replace(/[^a-z0-9]/g, '');
+                            let matched = null;
+                            activeDesaGeoLayer.eachLayer((dl) => {
+                                const dNorm = (dl.feature.properties.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+                                if (dNorm === vNorm || dNorm.includes(vNorm) || vNorm.includes(dNorm)) {
+                                    matched = dl;
+                                }
+                            });
+                            if (matched) {
+                                matched.fire('click');
+                            }
+                        });
+                        li.appendChild(btn);
                         kecVillageList.appendChild(li);
                     });
                     kecDetailCard.removeAttribute('hidden');
@@ -1026,6 +1147,11 @@
             if (selectedKecLayer && kecLayer) {
                 kecLayer.resetStyle(selectedKecLayer);
                 selectedKecLayer = null;
+            }
+            if (showAllDesa) {
+                renderDesaPolygons(null);
+            } else {
+                desaLayer.clearLayers();
             }
             fitSampangView();
         });
